@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script type="module" src="code/main.js"></script>
+
+    <p>Welcome to My Tamagotchi Town!</p>
+    <p id="population">Population: 0 (Unemployed: 0)</p>
+    <p id="food">Food: 0</p>
+    <p id="growthRate">Growth Rate: 1</p>
+    <p id="nextGrowth">Next Growth: 0</p>
+    <button id="feedButton" onclick="city.feedCity(100)">Feed</button>
+
+    <div id="professions" style="display: flex; gap: 20px;">  
+        <div id="farmer">
+            <p>Farmers: 0</p>
+            <button onclick="hireFarmer()">Hire Farmer</button>
+        </div>
+        <div id="artisans">
+            <p>Artisans: 0</p>
+            <button onclick="hireArtisan()">Hire Artisan</button>
+        </div>
+        <div id="traders">
+            <p>Traders: 0</p>
+            <button onclick="hireTrader()">Hire Trader</button>
+        </div>
+        <div id="gatherers">
+            <p>Gatherers: 0</p>
+            <button onclick="hireGatherer()">Hire Gatherer</button>
+        </div>
+    </div>
+</body>
+</html>
