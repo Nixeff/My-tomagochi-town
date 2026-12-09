@@ -5,32 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+<script type="module" src="code/main.js"></script>
 <body>
-    <script type="module" src="code/main.js"></script>
-
     <p>Welcome to My Tamagotchi Town!</p>
     <p id="population">Population: 0 (Unemployed: 0)</p>
     <p id="food">Food: 0</p>
     <p id="growthRate">Growth Rate: 1</p>
     <p id="nextGrowth">Next Growth: 0</p>
-    <button id="feedButton" onclick="city.feedCity(100)">Feed</button>
+    <p id="season">Season: 1, Spring </p>
+    <button id="feedButton">Feed</button>
 
     <div id="professions" style="display: flex; gap: 20px;">  
         <div id="farmer">
             <p>Farmers: 0</p>
-            <button onclick="hireFarmer()">Hire Farmer</button>
+            <button data-profession="farmer">Hire Farmer</button>
         </div>
         <div id="artisans">
             <p>Artisans: 0</p>
-            <button onclick="hireArtisan()">Hire Artisan</button>
+            <button data-profession="artisan">Hire Artisan</button>
         </div>
         <div id="traders">
             <p>Traders: 0</p>
-            <button onclick="hireTrader()">Hire Trader</button>
+            <button data-profession="trader">Hire Trader</button>
         </div>
         <div id="gatherers">
             <p>Gatherers: 0</p>
-            <button onclick="hireGatherer()">Hire Gatherer</button>
+            <button data-profession="gatherer">Hire Gatherer</button>
         </div>
     </div>
 </body>
