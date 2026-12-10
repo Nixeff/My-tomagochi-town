@@ -37,7 +37,7 @@ function updateVisuals() {
     // Update the visuals of the population and food on the webpage
     document.getElementById("population").innerText = "Population: " + city.getPopulation() + " (Unemployed: " + city.getUnemployed() + " , Children: " + city.getChildren() + ")";
     var foodWarning = city.getFood() < Math.ceil(city.getPopulation() / 2) ? "!" : "";
-    document.getElementById("food").innerText = "Food: " + city.getFood() + foodWarning;
+    document.getElementById("food").innerText = "Food: " + city.getFood() + foodWarning + " ( " + city.getPredictedFoodConsumption() + ")";
     document.getElementById("growthRate").innerText = "Growth Rate: " + city.getRateOfGrowth();
     document.getElementById("nextGrowth").innerText = "Next Growth: " + Math.ceil(city.getPopulation() / 3);
     document.getElementById("season").innerText = "Season: " + season.getCurrentSeason().timer + ", " + season.getCurrentSeason().season;
@@ -47,6 +47,7 @@ function updateVisuals() {
     document.querySelector("#gatherers p").innerText = "Gatherers: " + city.gatherersGuild.workers.length;
     document.getElementById("rawFood").innerText = "Raw Food: " + city.rawFood;
     document.getElementById("material").innerText = "Material: " + city.material;
+    document.getElementById("goods").innerText = "Goods: " + city.goods;
     document.getElementById("gold").innerText = "Gold: " + city.gold;
     document.getElementById("citizenTable").innerHTML = city.population.map(citizen => `<tr><td>${citizen.fname} ${citizen.lname}</td><td>${citizen.age}</td><td>${citizen.profession}</td></tr>`).join("");
 }

@@ -12,8 +12,12 @@ export class ArtisansGuild extends Work {
         };
     }
     produce(currentSeason, currentMaterial) {
-        const baseProduction = super.produce();
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return [currentMaterial + Math.ceil(baseProduction * modifier), 0]; // Return the new material amount and any remaining resources as an array
+        const goodsCapacity = Math.ceil(this.workers.length * modifier);
+        const availableGoods = Math.floor(currentMaterial / 3);
+        const goodsCreated = Math.min(goodsCapacity, availableGoods);
+
+        const remainingMaterial = currentMaterial - (goodsCreated * 3);
+        return [remainingMaterial, goodsCreated];
     }
 }

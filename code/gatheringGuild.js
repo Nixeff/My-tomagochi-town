@@ -14,9 +14,11 @@ export class GatherersGuild extends Work {
     produce(currentSeason, currentRawFood, currentMaterial) {
         for (let i = 0; i < this.workers.length; i++) {
             if (Math.random() < 0.5) { // 50% chance to gather raw food
-                currentRawFood += 2;
+                currentRawFood += 3;
+                currentMaterial += 1; // Gatherers also gather a small amount of material
             } else { // 50% chance to gather material
-                currentMaterial += 2;
+                currentMaterial += 3;
+                currentRawFood += 1; // Gatherers also gather a small amount of raw food
             }
         }
         const modifier = this.seasonModifiers[currentSeason] || 1;

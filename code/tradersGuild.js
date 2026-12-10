@@ -11,9 +11,13 @@ export class TradersGuild extends Work {
             "Winter": 0.5  // 50% less production in Winter
         };
     }
-    produce(currentSeason) {
-        const baseProduction = super.produce();
+    produce(currentSeason, currentGold, currentGoods) {
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return [baseProduction * modifier, 0]; // Return the new gold amount and any remaining resources as an array
+        const goodsCapacity = Math.ceil(this.workers.length * modifier);
+        const goodsSold = Math.min(goodsCapacity, currentGoods);
+
+        const remainingGoods = currentGoods - goodsSold;
+        const newGold = currentGold + (goodsSold * 10);
+        return [newGold, remainingGoods];
     }
 }

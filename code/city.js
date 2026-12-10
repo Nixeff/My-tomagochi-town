@@ -15,6 +15,8 @@ export class City {
         this.food = 100;
         this.rawFood = 0;
         this.material = 0;
+        this.goods = 0;
+        this.gold = 0;
         this.rateOfGrowth = 1; // Initialize growth rate to 1
         this.season = season;
         this.farmersGuild = new FarmersGuild();
@@ -43,6 +45,17 @@ export class City {
         for (let i = 0; i < newCitizens; i++) {
             const age = 1; // New citizens start at age 1
             this.population.push(new Citizen(age));
+        }
+    }
+
+    getPredictedFoodConsumption(){
+        const requiredFood = Math.ceil(1 * this.population.filter(citizen => citizen.profession !== "child").length + 0.5 * this.population.filter(citizen => citizen.profession === "child").length);
+        let [newFood, remainingRawFood] = this.farmersGuild.produce(this.season.getCurrentSeason().season, this.food, this.rawFood);
+        let predictedConsumption = newFood - this.food - requiredFood;
+        if (predictedConsumption < 0) {
+            return predictedConsumption;
+        } else {
+            return "+"+predictedConsumption;
         }
     }
 
@@ -146,17 +159,19 @@ export class City {
 
         this.consumeFood();
 
-        let newFood, remainingRawFood, newMaterial, newGold, newRawFood;
+        let newFood, remainingRawFood, newMaterial, newGoods, newGold, newRawFood;
 
         [newFood, remainingRawFood] = this.farmersGuild.produce(this.season.getCurrentSeason().season, this.food, this.rawFood);
         this.food = newFood;
         this.rawFood = remainingRawFood;
 
-        [newMaterial] = this.artisansGuild.produce(this.season.getCurrentSeason().season, this.material);
+        [newMaterial, newGoods] = this.artisansGuild.produce(this.season.getCurrentSeason().season, this.material);
         this.material = newMaterial;
+        this.goods += newGoods;
 
-        [newGold] = this.tradersGuild.produce(this.season.getCurrentSeason().season, this.gold);
+        [newGold, newGoods] = this.tradersGuild.produce(this.season.getCurrentSeason().season, this.gold, this.goods);
         this.gold = newGold;
+        this.goods = newGoods;
 
         [newRawFood, newMaterial] = this.gatherersGuild.produce(this.season.getCurrentSeason().season, this.rawFood, this.material);
         this.rawFood = newRawFood;
