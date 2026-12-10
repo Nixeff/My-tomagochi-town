@@ -9,10 +9,12 @@ export class City {
         this.name = name;
         this.population = [];
         for (let i = 0; i < startingPopulation; i++) {
-            const age = Math.floor(Math.random() * 100);
+            const age = Math.floor(Math.random() * 30) + 3;
             this.population.push(new Citizen(age));
         }
         this.food = 100;
+        this.rawFood = 0;
+        this.material = 0;
         this.rateOfGrowth = 1; // Initialize growth rate to 1
         this.season = season;
         this.farmersGuild = new FarmersGuild();
@@ -45,7 +47,7 @@ export class City {
     }
 
     consumeFood() {
-        const requiredFood = Math.ceil(0.01 * this.population.length);
+        const requiredFood = Math.ceil(1 * this.population.filter(citizen => citizen.profession !== "child").length + 0.5 * this.population.filter(citizen => citizen.profession === "child").length);
 
         if (this.food >= requiredFood) {
             this.food -= requiredFood;
@@ -68,6 +70,18 @@ export class City {
                 this.farmersGuild.workers.push(citizen);
                 citizen.employ("farmer");
                 break;
+            case "artisan":
+                this.artisansGuild.workers.push(citizen);
+                citizen.employ("artisan");
+                break;
+            case "trader":
+                this.tradersGuild.workers.push(citizen);
+                citizen.employ("trader");
+                break;
+            case "gatherer":
+                this.gatherersGuild.workers.push(citizen);
+                citizen.employ("gatherer");
+                break;
             default:
                 console.log(`Profession ${profession} is not recognized.`);
         }
@@ -77,19 +91,45 @@ export class City {
         amount = Math.max(0, Math.ceil(amount));
 
         if (amount >= this.population.length) {
+            console.log("All citizens have been lost due to starvation.");
             this.population = [];
+            this.farmersGuild.workers = [];
+            this.artisansGuild.workers = [];
+            this.tradersGuild.workers = [];
+            this.gatherersGuild.workers = [];
             return;
         }
 
         const priorities = [
             citizen => citizen.profession === "unemployed",
             citizen => citizen.profession === "child",
-            citizen => citizen.profession !== "unemployed" && citizen.profession !== "child"
+            citizen => citizen.profession !== "unemployed" && citizen.profession !== "child" && citizen.profession !== "farmer",
+            citizen => citizen.profession === "farmer",
         ];
 
         for (const matchesPriority of priorities) {
+            
             for (let i = 0; i < this.population.length && amount > 0;) {
                 if (matchesPriority(this.population[i])) {
+                    console.log(`Citizen aged ${this.population[i].age} with profession ${this.population[i].profession} has been lost.`);
+                    switch (this.population[i].profession) {
+                        case "farmer":
+                            console.log("farmer lost");
+                            this.farmersGuild.removeWorker(0);
+                            break;
+                        case "artisan":
+                            console.log("artisan lost");
+                            this.artisansGuild.removeWorker(0);
+                            break;
+                        case "trader":
+                            console.log("trader lost");
+                            this.tradersGuild.removeWorker(0);
+                            break;
+                        case "gatherer":
+                            console.log("gatherer lost");
+                            this.gatherersGuild.removeWorker(0);
+                            break;
+                    }
                     this.population.splice(i, 1);
                     amount--;
                 } else {
@@ -106,12 +146,26 @@ export class City {
 
         this.consumeFood();
 
-        this.food += this.farmersGuild.produce(this.season.getCurrentSeason().season); // Call produce to simulate resource production
-        this.artisansGuild.produce(this.season.getCurrentSeason().season);
-        this.tradersGuild.produce(this.season.getCurrentSeason().season);
-        this.gatherersGuild.produce(this.season.getCurrentSeason().season);
+        let newFood, remainingRawFood, newMaterial, newGold, newRawFood;
+
+        [newFood, remainingRawFood] = this.farmersGuild.produce(this.season.getCurrentSeason().season, this.food, this.rawFood);
+        this.food = newFood;
+        this.rawFood = remainingRawFood;
+
+        [newMaterial] = this.artisansGuild.produce(this.season.getCurrentSeason().season, this.material);
+        this.material = newMaterial;
+
+        [newGold] = this.tradersGuild.produce(this.season.getCurrentSeason().season, this.gold);
+        this.gold = newGold;
+
+        [newRawFood, newMaterial] = this.gatherersGuild.produce(this.season.getCurrentSeason().season, this.rawFood, this.material);
+        this.rawFood = newRawFood;
+        this.material = newMaterial;
 
         if (this.rateOfGrowth == 60 ) {
+            for (let i = 0; i < this.population.length; i++) {
+                this.population[i].ageOneYear();
+            }
             if (this.food >= Math.ceil(this.population.length / 2)) {
                 this.growPopulation();
             }

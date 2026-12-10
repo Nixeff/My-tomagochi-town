@@ -6,7 +6,7 @@ export class Citizen {
         this.name = fname + " " + lname;
         this.age = age;
         this.happiness = 100; // Probably wont do anything for a while
-        if (age < 18) {
+        if (age < 2) {
             this.profession = "child";
         } else {
             this.profession = "unemployed";
@@ -23,7 +23,8 @@ export class Citizen {
 
     ageOneYear() {
         this.age++;
-        if (this.profession === "child" && this.age >= 18) {
+        if (this.profession === "child" && this.age >= 2) {
+            console.log(`${this.fname} ${this.lname} has grown up and is now unemployed.`);
             this.profession = "unemployed";
         }
     }
@@ -31,7 +32,7 @@ export class Citizen {
         // Logic for eating, e.g., increasing health or happiness
     }
     employ(profession) {
-        if (this.age >= 18) {
+        if (this.age >= 2) {
             this.profession = profession;
         } else {
             console.log(`${this.fname} ${this.lname} is too young to be employed.`);

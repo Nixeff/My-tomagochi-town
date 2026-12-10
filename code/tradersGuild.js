@@ -14,6 +14,6 @@ export class TradersGuild extends Work {
     produce(currentSeason) {
         const baseProduction = super.produce();
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return baseProduction * modifier;
+        return [baseProduction * modifier, 0]; // Return the new gold amount and any remaining resources as an array
     }
 }

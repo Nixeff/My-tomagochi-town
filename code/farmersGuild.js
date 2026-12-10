@@ -11,9 +11,17 @@ export class FarmersGuild extends Work {
             "Winter": 0.5  // 50% less production in Winter
         };
     }
-    produce(currentSeason) {
-        const baseProduction = this.workers.length*2; // Assuming each worker produces 1 unit of food
+    produce(currentSeason, currentFood, currentRawFood) {
+        let baseProduction = 0;
+        if (currentRawFood < this.workers.length) {
+            baseProduction = currentRawFood*2; // Produce as much as raw food allows
+            currentRawFood = 0; // Not enough raw food, produce as much as possible
+        }else {
+            currentRawFood -= this.workers.length; // Consume raw food for production
+            baseProduction = this.workers.length*2;
+        }
+         // Assuming each worker produces 1 unit of food
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return Math.ceil(baseProduction * modifier);
+        return [currentFood + Math.ceil(baseProduction * modifier), currentRawFood]; // Return the new food amount and raw food amount as an array
     }
 }

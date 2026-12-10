@@ -11,9 +11,15 @@ export class GatherersGuild extends Work {
             "Winter": 0.5  // 50% less production in Winter
         };
     }
-    produce(currentSeason) {
-        const baseProduction = super.produce();
+    produce(currentSeason, currentRawFood, currentMaterial) {
+        for (let i = 0; i < this.workers.length; i++) {
+            if (Math.random() < 0.5) { // 50% chance to gather raw food
+                currentRawFood += 2;
+            } else { // 50% chance to gather material
+                currentMaterial += 2;
+            }
+        }
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return baseProduction * modifier;
+        return [currentRawFood, currentMaterial]; // Return both updated values as an array
     }
 }

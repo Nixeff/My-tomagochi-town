@@ -11,9 +11,9 @@ export class ArtisansGuild extends Work {
             "Winter": 0.5  // 50% less production in Winter
         };
     }
-    produce(currentSeason) {
+    produce(currentSeason, currentMaterial) {
         const baseProduction = super.produce();
         const modifier = this.seasonModifiers[currentSeason] || 1;
-        return baseProduction * modifier;
+        return [currentMaterial + Math.ceil(baseProduction * modifier), 0]; // Return the new material amount and any remaining resources as an array
     }
 }

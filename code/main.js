@@ -45,6 +45,10 @@ function updateVisuals() {
     document.querySelector("#artisans p").innerText = "Artisans: " + city.artisansGuild.workers.length;
     document.querySelector("#traders p").innerText = "Traders: " + city.tradersGuild.workers.length;
     document.querySelector("#gatherers p").innerText = "Gatherers: " + city.gatherersGuild.workers.length;
+    document.getElementById("rawFood").innerText = "Raw Food: " + city.rawFood;
+    document.getElementById("material").innerText = "Material: " + city.material;
+    document.getElementById("gold").innerText = "Gold: " + city.gold;
+    document.getElementById("citizenTable").innerHTML = city.population.map(citizen => `<tr><td>${citizen.fname} ${citizen.lname}</td><td>${citizen.age}</td><td>${citizen.profession}</td></tr>`).join("");
 }
 
 updateVisuals();
