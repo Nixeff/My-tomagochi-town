@@ -16,13 +16,26 @@ export class City {
         this.rawFood = 0;
         this.material = 0;
         this.goods = 0;
-        this.gold = 0;
+        this.gold = 100;
         this.rateOfGrowth = 1; // Initialize growth rate to 1
         this.season = season;
         this.farmersGuild = new FarmersGuild();
         this.artisansGuild = new ArtisansGuild();
         this.tradersGuild = new TradersGuild();
         this.gatherersGuild = new GatherersGuild();
+    }
+
+    getFarmersGuild() {
+        return this.farmersGuild;
+    }
+    getArtisansGuild() {
+        return this.artisansGuild;
+    }
+    getTradersGuild() {
+        return this.tradersGuild;
+    }
+    getGatherersGuild() {
+        return this.gatherersGuild;
     }
 
     getPopulation() {
@@ -40,6 +53,36 @@ export class City {
     getRateOfGrowth() {
         return this.rateOfGrowth;
     }
+
+    upgradeGuild(guild) {
+        switch (guild) {
+            case "farmer":
+                if (this.gold >= this.farmersGuild.getUpgradeCost()) {
+                    this.gold -= this.farmersGuild.getUpgradeCost();
+                    this.farmersGuild.upgrade();
+                }
+                break;
+            case "artisan":
+                if (this.gold >= this.artisansGuild.getUpgradeCost()) {
+                    this.gold -= this.artisansGuild.getUpgradeCost();
+                    this.artisansGuild.upgrade();
+                }
+                break;
+            case "trader":
+                if (this.gold >= this.tradersGuild.getUpgradeCost()) {
+                    this.gold -= this.tradersGuild.getUpgradeCost();
+                    this.tradersGuild.upgrade();
+                }
+                break;
+            case "gatherer":
+                if (this.gold >= this.gatherersGuild.getUpgradeCost()) {
+                    this.gold -= this.gatherersGuild.getUpgradeCost();
+                    this.gatherersGuild.upgrade();
+                }
+                break;
+        }
+    }
+
     growPopulation() {
         const newCitizens = Math.ceil((this.population.length - this.population.filter(citizen => citizen.profession === "child").length) / 3);
         for (let i = 0; i < newCitizens; i++) {

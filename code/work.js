@@ -1,6 +1,19 @@
 export class Work {
     constructor() {
         this.workers = [];
+        this.upgradeLevel = 1; // Initialize upgrade level to 1
+        this.upgradeCost = 100; // Set a base upgrade cost
+    }
+
+    getUpgradeLevel() {
+        return this.upgradeLevel;
+    }
+    getUpgradeCost() {
+        return this.upgradeCost * this.upgradeLevel; // Upgrade cost increases with each level
+    }
+
+    upgrade() {
+        this.upgradeLevel += 1; // Increase the upgrade level by 1
     }
 
     removeWorker(worker = 0) {
