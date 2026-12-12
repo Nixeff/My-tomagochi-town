@@ -3,6 +3,7 @@ import { Season } from "./season.js";
 
 const season = new Season();
 const city = new City("My Town", 10, season);
+let renderedCitizens = [];
 
 
 document.getElementById("feedButton").addEventListener("click", () => {
@@ -14,6 +15,7 @@ document.querySelectorAll("[data-profession]").forEach(button => {
     button.addEventListener("click", () => {
         employCitizen(button.dataset.profession);
         updateVisuals();
+        updateCitizenTableIfChanged();
     });
 });
 
@@ -24,11 +26,23 @@ document.querySelectorAll("[data-profession-upgrade]").forEach(button => {
     });
 });
 
+document.querySelector("#citizenTable tbody").addEventListener("change", event => {
+    if (event.target.matches("[data-citizen-profession]")) {
+        const citizen = city.population[Number(event.target.dataset.citizenIndex)];
+        if (citizen) {
+            city.setCitizenProfession(citizen, event.target.value);
+            updateVisuals();
+            updateCitizenTableIfChanged();
+        }
+    }
+});
+
 function main() {
     var timer = setInterval(function () {
         city.update();
         season.progressSeason();
         updateVisuals();
+        updateCitizenTableIfChanged();
     }, 1000);
 }
 
@@ -52,7 +66,7 @@ function updateVisuals() {
     document.getElementById("food").innerText = "Food: " + city.getFood() + foodWarning + " ( " + city.getPredictedFoodConsumption() + ")";
     document.getElementById("growthRate").innerText = "Growth Rate: " + city.getRateOfGrowth();
     document.getElementById("nextGrowth").innerText = "Next Growth: " + Math.ceil(city.getPopulation() / 3);
-    document.getElementById("season").innerText = "Season: " + season.getCurrentSeason().timer + ", " + season.getCurrentSeason().season;
+    document.getElementById("season").innerText = "Date: " + season.getCurrentSeason().timer + ", " + season.getCurrentSeason().season+". "+ season.getCurrentSeason().year;
     document.querySelector("#farmer p").innerText = "Farmers: " + city.farmersGuild.workers.length + " (Upgrade Level: " + city.farmersGuild.getUpgradeLevel() + ", Upgrade Cost: " + city.farmersGuild.getUpgradeCost() + ")";
     document.querySelector("#artisans p").innerText = "Artisans: " + city.artisansGuild.workers.length + " (Upgrade Level: " + city.artisansGuild.getUpgradeLevel() + ", Upgrade Cost: " + city.artisansGuild.getUpgradeCost() + ")";
     document.querySelector("#traders p").innerText = "Traders: " + city.tradersGuild.workers.length + " (Upgrade Level: " + city.tradersGuild.getUpgradeLevel() + ", Upgrade Cost: " + city.tradersGuild.getUpgradeCost() + ")";
@@ -61,8 +75,50 @@ function updateVisuals() {
     document.getElementById("material").innerText = "Material: " + city.material;
     document.getElementById("goods").innerText = "Goods: " + city.goods + " (" + city.artisansGuild.getProgress() + "/10)";
     document.getElementById("gold").innerText = "Gold: " + city.gold;
-    document.getElementById("citizenTable").innerHTML = city.population.map(citizen => `<tr><td>${citizen.fname} ${citizen.lname}</td><td>${citizen.age}</td><td>${citizen.profession}</td></tr>`).join("");
+}
+
+function updateCitizenTableIfChanged() {
+    const hasChanged = city.population.length !== renderedCitizens.length ||
+        city.population.some((citizen, index) => {
+            const previous = renderedCitizens[index];
+            return !previous ||
+                previous.citizen !== citizen ||
+                previous.fname !== citizen.fname ||
+                previous.lname !== citizen.lname ||
+                previous.gender !== citizen.gender ||
+                previous.age !== citizen.age ||
+                previous.profession !== citizen.profession;
+        });
+
+    if (!hasChanged) {
+        return;
+    }
+
+    document.querySelector("#citizenTable tbody").innerHTML = city.population.map((citizen, index) => {
+        const professions = citizen.age < 2
+            ? ["child"]
+            : ["unemployed", "farmer", "artisan", "trader", "gatherer"];
+        const options = professions.map(profession =>
+            `<option value="${profession}"${citizen.profession === profession ? " selected" : ""}>${profession}</option>`
+        ).join("");
+        return `<tr>
+            <td>${citizen.fname}</td>
+            <td>${citizen.lname}</td>
+            <td>${citizen.gender}</td>
+            <td>${citizen.age}</td>
+            <td><select data-citizen-profession data-citizen-index="${index}"${citizen.age < 2 ? " disabled" : ""}>${options}</select></td>
+        </tr>`;
+    }).join("");
+    renderedCitizens = city.population.map(citizen => ({
+        citizen,
+        fname: citizen.fname,
+        lname: citizen.lname,
+        gender: citizen.gender,
+        age: citizen.age,
+        profession: citizen.profession,
+    }));
 }
 
 updateVisuals();
+updateCitizenTableIfChanged();
 main();

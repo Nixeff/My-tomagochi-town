@@ -121,26 +121,36 @@ export class City {
     }
 
     employCitizen(citizen, profession) {
-        switch (profession) {
-            case "farmer":
-                this.farmersGuild.workers.push(citizen);
-                citizen.employ("farmer");
-                break;
-            case "artisan":
-                this.artisansGuild.workers.push(citizen);
-                citizen.employ("artisan");
-                break;
-            case "trader":
-                this.tradersGuild.workers.push(citizen);
-                citizen.employ("trader");
-                break;
-            case "gatherer":
-                this.gatherersGuild.workers.push(citizen);
-                citizen.employ("gatherer");
-                break;
-            default:
-                console.log(`Profession ${profession} is not recognized.`);
+        if (!this.setCitizenProfession(citizen, profession)) {
+            console.log(`Profession ${profession} is not recognized or cannot be assigned.`);
         }
+    }
+
+    setCitizenProfession(citizen, profession) {
+        const guilds = {
+            farmer: this.farmersGuild,
+            artisan: this.artisansGuild,
+            trader: this.tradersGuild,
+            gatherer: this.gatherersGuild,
+        };
+        const validProfessions = ["unemployed", "child", ...Object.keys(guilds)];
+
+        if (!this.population.includes(citizen) ||
+            !validProfessions.includes(profession) ||
+            (profession === "child" && citizen.age >= 2) ||
+            (profession !== "child" && citizen.age < 2)) {
+            return false;
+        }
+
+        Object.values(guilds).forEach(guild => {
+            guild.workers = guild.workers.filter(worker => worker !== citizen);
+        });
+
+        citizen.profession = profession;
+        if (guilds[profession]) {
+            guilds[profession].workers.push(citizen);
+        }
+        return true;
     }
 
     losePopulation(amount) {
@@ -167,7 +177,6 @@ export class City {
             
             for (let i = 0; i < this.population.length && amount > 0;) {
                 if (matchesPriority(this.population[i])) {
-                    console.log(`Citizen aged ${this.population[i].age} with profession ${this.population[i].profession} has been lost.`);
                     switch (this.population[i].profession) {
                         case "farmer":
                             console.log("farmer lost");

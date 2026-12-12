@@ -1,11 +1,13 @@
 export class Citizen {
     constructor(age) {
-        const { fname, lname } = this.nameGenerator(); //weird
+        this.gender = Math.random() < 0.5 ? "male" : "female";
+        const { fname, lname } = this.nameGenerator(this.gender); 
         this.fname = fname;
         this.lname = lname;
         this.name = fname + " " + lname;
         this.age = age;
         this.happiness = 100; // Probably wont do anything for a while
+        this.preferedNumberOfKids = Math.floor(Math.random()*3)
         if (age < 2) {
             this.profession = "child";
         } else {
@@ -13,9 +15,17 @@ export class Citizen {
         }
     }
 
-    nameGenerator(){
-        const firstNames = ["Alice", "Bob", "Charlie", "Diana", "Ethan", "Fiona", "George", "Hannah", "Ludwig", "Mia", "Noah", "Olivia", "Paul", "Quinn", "Riley", "Sophia"];
+    nameGenerator(gender){
+        let firstNames = []
         const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Miller", "Davis", "Garcia", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas"];
+        switch (gender){
+            case "male":
+                firstNames = ["Noah", "Ludwig", "David", "Liam", "Mateo", "Oliver", "Elijah", "Lucas", "Gabriel", "Ethan", "James", "Alexander", "Daniel", "Samuel", "Henry", "Leo", "Isaac", "Adrian", "Felix", "Oscar", "Julian", "Theo"];
+                break;
+            case "female":
+                firstNames = ["Sofia", "Emma", "Lucia", "Alice", "Diana", "Fiona", "Hannah", "Mia", "Olivia", "Ava", "Isabella", "Elena", "Maya", "Amara", "Clara", "Nora", "Layla", "Chloe", "Zoe", "Grace", "Julia", "Valentina"];
+                break;
+        }
         const fname = firstNames[Math.floor(Math.random() * firstNames.length)];
         const lname = lastNames[Math.floor(Math.random() * lastNames.length)];
         return { fname, lname };
